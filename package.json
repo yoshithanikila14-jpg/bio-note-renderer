@@ -1,0 +1,14 @@
+{
+  "name": "al-bio-note-renderer",
+  "version": "8.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "description": "A/L Biology Handwritten Bio-Essay Mind Map + Multi-Page Short Notes + Past Paper Vault + Official Exam Factory Renderer v8.2",
+  "dependencies": {
+    "@sparticuz/chromium-min": "158.0.1",
+    "puppeteer-core": "26.0.0"
+  }
+}

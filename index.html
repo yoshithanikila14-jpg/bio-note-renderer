@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A/L Bio Master Renderer v8.2 — Exam Factory + EduTalk</title>
+  <style>
+    body {
+      margin: 0; font-family: system-ui, sans-serif;
+      background: #0b1120; color: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; text-align: center; padding: 24px;
+    }
+    .card {
+      background: #111827; border: 1px solid #1e3a8a;
+      border-radius: 16px; padding: 28px; max-width: 760px; width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 6px; color: #38bdf8; font-size: 22px; }
+    h2 { margin: 20px 0 10px; color: #93c5fd; font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px; text-align: left; }
+    p { color: #cbd5e1; line-height: 1.5; margin: 4px 0; font-size: 13.5px; }
+    code { background: #1e293b; color: #fde047; padding: 2px 7px; border-radius: 6px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    a.btn {
+      display: block; padding: 10px 14px;
+      background: #1d4ed8; color: #fff; text-decoration: none;
+      border-radius: 8px; font-weight: 600; font-size: 13px;
+    }
+    a.btn.green { background: #047857; }
+    a.btn.purple { background: #6d28d9; }
+    a.btn.amber { background: #b45309; }
+    a.btn.rose { background: #be123c; }
+    a.btn.slate { background: #334155; border: 1px solid #475569; }
+    a.btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🧬 A/L Bio Master Renderer (v8.2)</h1>
+    <p>Status: <strong>Online ✅</strong> • Official G.C.E. A/L Exam Paper Engine + EduTalk Mind Map Engine</p>
+
+    <h2>📄 Official 2027 A/L Exam Paper &amp; Marking PDF Tests (Zero AI Trace)</h2>
+    <div class="grid">
+      <a class="btn slate" href="/api/render?test=exam_mcq_pdf">📝 Official Part I — MCQ Paper PDF</a>
+      <a class="btn slate" href="/api/render?test=exam_seq_pdf">✍️ Official Part II(A) — SEQ Paper (ලියන ඉරි)</a>
+      <a class="btn slate" href="/api/render?test=exam_essay_pdf">📖 Official Part II(B) — Essay Paper PDF</a>
+      <a class="btn green" href="/api/render?test=exam_marking_pdf">✅ Official Marking Scheme PDF (MCQ+SEQ+Essay)</a>
+      <a class="btn amber" href="/api/render?test=unit_pp_pdf">📚 Unit Past Paper Pack + 2027 Watchlist PDF</a>
+      <a class="btn" href="/api/render?health=1">🩺 Health &amp; Modes JSON</a>
+    </div>
+
+    <h2>🎨 EduTalk Visual Mind Maps &amp; Short Notes (v7 Preserved)</h2>
+    <div class="grid">
+      <a class="btn purple" href="/api/render?test=edutalk_pdf">🎨 EduTalk Poster PDF (මිනිස් කන)</a>
+      <a class="btn green" href="/api/render?test=matrix_pdf">📊 Matrix Chart PDF (ඇනිමාලියා)</a>
+      <a class="btn rose" href="/api/render?test=flow_pdf">🔀 Flowchart PDF (ප්‍රතිශක්ති)</a>
+      <a class="btn amber" href="/api/render?test=grid_pdf">📝 Grid Essay PDF (ඌනන විභාජනය)</a>
+      <a class="btn" href="/api/render?test=note_pdf">🗒️ A4 Short Note PDF (හෘදය)</a>
+      <a class="btn purple" href="/api/render?test=exam_seq">🖼️ SEQ Preview Image (JPG)</a>
+    </div>
+  </div>
+</body>
+</html>
