@@ -78,7 +78,7 @@ const SHARED_FONTS_HEAD = `
     sub, sup {
       font-size: 72%;
       line-height: 0;
-      font-family: 'Patrick Hand', 'Yaldevi', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
     }
   </style>
 `;
@@ -237,7 +237,7 @@ const PAST_PAPER_VAULT_CSS = `
     margin-bottom: 12px;
   }
   .ppv-title {
-    font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+    font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
     font-size: 27px;
     font-weight: 800;
     color: #991b1b;
@@ -247,7 +247,7 @@ const PAST_PAPER_VAULT_CSS = `
     border-left: 5px solid #991b1b;
   }
   .ppv-badge {
-    font-family: 'Gemunu Libre', 'Patrick Hand', sans-serif;
+    font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
     font-size: 14.5px;
     font-weight: 700;
     background: #0f172a;
@@ -269,7 +269,7 @@ const PAST_PAPER_VAULT_CSS = `
   .ppv-sec-head {
     background: #1e293b;
     color: #ffffff;
-    font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+    font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
     font-size: 18px;
     font-weight: 800;
     padding: 5px 12px;
@@ -493,16 +493,13 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
   const memoryHacks = Array.isArray(data.memory_hacks) ? data.memory_hacks : [];
 
   const usedDiagIds = new Set();
-  const pickSectionDiag = (sec, idx) => {
-    if (sec.diagram_id && diagById.has(String(sec.diagram_id))) {
-      const d = diagById.get(String(sec.diagram_id));
+  // STRICT MATCH ONLY: Never blindly force an unmatched diagram into a section!
+  const pickSectionDiag = (sec) => {
+    const reqId = String(sec && sec.diagram_id ? sec.diagram_id : "").trim();
+    if (reqId && diagById.has(reqId) && !usedDiagIds.has(reqId)) {
+      const d = diagById.get(reqId);
       usedDiagIds.add(d.id);
       return d;
-    }
-    // Distribute remaining page-locked diagrams cleanly across top sections (max 1 per section)
-    if (diagList.length && idx < diagList.length && !usedDiagIds.has(diagList[idx].id)) {
-      usedDiagIds.add(diagList[idx].id);
-      return diagList[idx];
     }
     return null;
   };
@@ -619,7 +616,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       margin: 0; padding: 0;
       width: 100%;
       background: #ffffff;
-      font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
       color: #111827;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -657,7 +654,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       line-height: 1;
     }
     .be-meta-pill {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 14.5px;
       font-weight: 800;
       color: #1e3a8a;
@@ -677,7 +674,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       flex-wrap: wrap;
     }
     .be-yellow-main {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 36px;
       font-weight: 800;
       color: #d40000;
@@ -717,7 +714,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       line-height: 1.44;
     }
     .be-blue-q {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 19px;
       font-weight: 800;
       color: #1d4ed8;
@@ -748,7 +745,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       margin-bottom: 7px;
     }
     .be-yellow-sub {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 24px;
       font-weight: 800;
       color: #d40000;
@@ -784,7 +781,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       border-radius: 0 6px 6px 0;
     }
     .be-sub-blue {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 18px;
       font-weight: 800;
       color: #1d4ed8;
@@ -794,7 +791,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       gap: 3px;
     }
     .be-sub-red {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 18px;
       font-weight: 800;
       color: #c81e1e;
@@ -840,7 +837,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
     }
     .be-diag-cap {
       margin-top: 4px;
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 12.8px;
       font-weight: 700;
       color: #1e3a8a;
@@ -886,7 +883,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       page-break-inside: avoid;
     }
     .be-mem-head {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 19px;
       font-weight: 800;
       color: #6d28d9;
@@ -907,7 +904,7 @@ function buildBioEssayGridMindMapHtml(data, diagrams) {
       justify-content: space-between;
       padding: 6px 14px;
       background: rgba(255, 255, 255, 0.94);
-      font-family: 'Gemunu Libre', 'Patrick Hand', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
       font-size: 13.5px;
       color: #334155;
     }
@@ -1014,15 +1011,13 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
   ];
 
   const usedDiagIds = new Set();
-  const resolveSectionDiagram = (sec, idx) => {
-    if (sec.diagram_id && diagById.has(String(sec.diagram_id))) {
-      const d = diagById.get(String(sec.diagram_id));
+  // STRICT MATCH ONLY: Never blindly force an unmatched diagram into a section!
+  const resolveSectionDiagram = (sec) => {
+    const reqId = String(sec && sec.diagram_id ? sec.diagram_id : "").trim();
+    if (reqId && diagById.has(reqId) && !usedDiagIds.has(reqId)) {
+      const d = diagById.get(reqId);
       usedDiagIds.add(d.id);
       return d;
-    }
-    if (diagList.length && idx < diagList.length && !usedDiagIds.has(diagList[idx].id)) {
-      usedDiagIds.add(diagList[idx].id);
-      return diagList[idx];
     }
     return null;
   };
@@ -1156,7 +1151,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       margin: 0; padding: 0;
       width: 100%;
       background: #fdfcf6;
-      font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
       color: #0f172a;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -1184,7 +1179,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: 'Gemunu Libre', 'Patrick Hand', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif;
       font-size: 14.5px;
       font-weight: 700;
       color: #1e3a8a;
@@ -1204,7 +1199,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       gap: 10px;
     }
     .sn-main-title {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 33px;
       font-weight: 800;
       color: #c80000;
@@ -1262,7 +1257,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
     }
     .sn-sec-titles { flex: 1; }
     .sn-sec-title {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 22px;
       font-weight: 800;
       line-height: 1.2;
@@ -1302,7 +1297,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
     }
     .sn-subtopic:last-child { margin-bottom: 0; }
     .sn-subhead {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 18.5px;
       font-weight: 800;
       margin-bottom: 3px;
@@ -1339,7 +1334,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
     }
     .sn-diag-cap {
       margin-top: 5px;
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 13px;
       font-weight: 700;
       color: #7f1d1d;
@@ -1350,7 +1345,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       break-inside: avoid;
     }
     .sn-tbl-cap {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 16px;
       font-weight: 800;
       color: #1e3a8a;
@@ -1371,7 +1366,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
     }
     table.sn-table th {
       background: #e2e8f0;
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 15.5px;
       font-weight: 800;
       color: #0f172a;
@@ -1386,7 +1381,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       break-inside: avoid;
     }
     .sn-chain-lbl {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 15px;
       font-weight: 800;
       color: #b91c1c;
@@ -1447,7 +1442,7 @@ function buildA4MultiPageShortNoteHtml(data, diagrams) {
       break-inside: avoid;
     }
     .sn-mm-title {
-      font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif;
       font-size: 20px;
       font-weight: 800;
       color: #5b21b6;
@@ -1545,28 +1540,28 @@ function buildA3EduTalkPosterHtml(data) {
 
   return `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8" />${SHARED_FONTS_HEAD}<style>
     @page { margin: 0; } * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 1584px; background: #f5eefc; font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif; color: #1e1b4b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; width: 1584px; background: #f5eefc; font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif; color: #1e1b4b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #sheet { display: block; width: 1584px; min-height: 1116px; padding: 22px 28px 24px; background: linear-gradient(135deg, #f6ecfd 0%, #eef5ff 50%, #fdf2f8 100%); }
     .et-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
     .et-brand { font-family: 'Patrick Hand', 'Gemunu Libre', sans-serif; font-size: 28px; font-weight: 800; color: #312e81; line-height: 1.05; min-width: 175px; }
     .et-brand small { display: block; font-family: 'Yaldevi', 'Noto Sans Sinhala', sans-serif; font-size: 13.5px; color: #7c3aed; font-weight: 700; }
     .et-title-box { text-align: center; flex: 1; }
-    .et-title { display: inline-block; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 46px; font-weight: 800; color: #1d4ed8; line-height: 1.1; }
+    .et-title { display: inline-block; font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 46px; font-weight: 800; color: #1d4ed8; line-height: 1.1; }
     .et-en { font-family: 'Patrick Hand', sans-serif; font-size: 19px; color: #6b21a8; margin-top: 2px; }
-    .et-unit { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 18px; font-weight: 700; color: #1e3a8a; background: #ffffff; border: 2.5px solid #6366f1; border-radius: 999px; padding: 5px 18px; white-space: nowrap; }
+    .et-unit { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 18px; font-weight: 700; color: #1e3a8a; background: #ffffff; border: 2.5px solid #6366f1; border-radius: 999px; padding: 5px 18px; white-space: nowrap; }
     .et-def { max-width: 1340px; margin: 0 auto 16px; background: rgba(255,255,255,0.85); border: 2px solid #c4b5fd; border-left: 6px solid #db2777; border-radius: 14px; padding: 9px 18px; font-size: 18.5px; font-weight: 600; line-height: 1.5; text-align: center; }
     .et-grid { display: grid; gap: 16px; align-items: stretch; } .et-grid.cols-2 { grid-template-columns: repeat(2, 1fr); } .et-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .et-card { border: 2.5px solid #38bdf8; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; break-inside: avoid; }
     .et-card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px dashed rgba(15,23,42,0.16); }
     .et-num { min-width: 34px; height: 34px; border-radius: 10px; font-family: 'Patrick Hand', sans-serif; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .et-head-texts { flex: 1; } .et-card-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 25px; font-weight: 800; line-height: 1.18; }
+    .et-head-texts { flex: 1; } .et-card-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 25px; font-weight: 800; line-height: 1.18; }
     .et-card-sub { font-size: 15.5px; font-weight: 600; color: #334155; margin-top: 2px; }
     .et-card-body { flex: 1; } .et-subblock { background: rgba(255,255,255,0.72); border-radius: 12px; padding: 8px 11px; margin-bottom: 9px; }
-    .et-subhead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 19px; font-weight: 700; }
+    .et-subhead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 19px; font-weight: 700; }
     .et-subpill { padding: 1px 10px; border-radius: 8px; } .et-list { margin: 0; padding-left: 19px; font-size: 16.5px; font-weight: 500; line-height: 1.5; color: #0f172a; }
     .et-tip { margin-top: 10px; background: #fef9c3; border: 1.8px solid #eab308; border-radius: 10px; padding: 6px 10px; font-size: 15.5px; color: #713f12; display: flex; align-items: flex-start; gap: 4px; }
     .et-bottom-strip { margin-top: 16px; background: rgba(255,255,255,0.88); border: 2.5px solid #ec4899; border-radius: 16px; padding: 10px 18px; break-inside: avoid; }
-    .et-bs-label { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 20px; font-weight: 800; color: #be185d; margin-bottom: 6px; }
+    .et-bs-label { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 20px; font-weight: 800; color: #be185d; margin-bottom: 6px; }
     .et-bs-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .et-bs-node { background: #fdf2f8; border: 1.8px solid #f472b6; border-radius: 10px; padding: 4px 12px; font-size: 16px; font-weight: 600; color: #831843; }
     .hl { background: #fef08a; padding: 0 4px; border-radius: 4px; font-weight: 700; } .kw { color: #be123c; font-weight: 700; }
@@ -1616,20 +1611,20 @@ function buildA3MatrixHtml(data) {
     .join("");
   return `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8" />${SHARED_FONTS_HEAD}<style>
     @page { margin: 0; } * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 1584px; background: #f8f5ff; font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; width: 1584px; background: #f8f5ff; font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #sheet { display: block; width: 1584px; min-height: 1116px; padding: 20px 26px 22px; background: linear-gradient(135deg, #f8f4ff 0%, #f0f9ff 100%); }
     .mx-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 3.5px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 12px; }
-    .mx-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 40px; font-weight: 800; color: #1e1b4b; }
+    .mx-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 40px; font-weight: 800; color: #1e1b4b; }
     .mx-en { font-family: 'Patrick Hand', sans-serif; font-size: 18px; color: #4338ca; }
-    .mx-unit { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 17px; font-weight: 700; color: #1e3a8a; background: #fff; border: 2.5px solid #0284c7; border-radius: 999px; padding: 5px 16px; }
+    .mx-unit { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 17px; font-weight: 700; color: #1e3a8a; background: #fff; border: 2.5px solid #0284c7; border-radius: 999px; padding: 5px 16px; }
     .mx-def { background: #fff; border: 2px solid #bfdbfe; border-left: 6px solid #2563eb; padding: 8px 16px; font-size: 17.5px; font-weight: 600; margin-bottom: 12px; border-radius: 10px; }
     table.mx-table { width: 100%; border-collapse: collapse; border: 2.5px solid #1e293b; table-layout: fixed; background: #fff; }
     .mx-row { break-inside: avoid; } .mx-row-head { width: 225px; border: 1.8px solid #1e293b; padding: 10px 12px; text-align: left; vertical-align: top; }
     .mx-rh-num { display: inline-block; font-family: 'Patrick Hand', sans-serif; font-size: 16px; font-weight: 800; background: rgba(255,255,255,0.85); border-radius: 6px; padding: 0 7px; margin-bottom: 4px; }
-    .mx-rh-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 22px; font-weight: 800; }
+    .mx-rh-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 22px; font-weight: 800; }
     .mx-rh-sub { margin-top: 4px; font-size: 14.5px; font-weight: 600; color: #1e293b; }
     .mx-cell { border: 1.6px solid #334155; padding: 9px 12px; vertical-align: top; }
-    .mx-cell-head { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 19px; font-weight: 800; border-bottom: 1.8px dashed rgba(30,41,59,0.25); padding-bottom: 3px; margin-bottom: 6px; }
+    .mx-cell-head { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 19px; font-weight: 800; border-bottom: 1.8px dashed rgba(30,41,59,0.25); padding-bottom: 3px; margin-bottom: 6px; }
     .mx-list { margin: 0; padding-left: 18px; font-size: 16px; font-weight: 500; line-height: 1.48; }
     .mx-tip-banner { border: 1.6px solid #334155; background: #fef9c3; padding: 5px 12px; font-size: 15.5px; color: #713f12; }
     .hl { background: #fef08a; padding: 0 4px; border-radius: 3px; font-weight: 700; } .kw { color: #be123c; font-weight: 700; }
@@ -1665,21 +1660,21 @@ function buildA3FlowchartHtml(data) {
   };
   return `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8" />${SHARED_FONTS_HEAD}<style>
     @page { margin: 0; } * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 1584px; background: #f3effa; font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif; color: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; width: 1584px; background: #f3effa; font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif; color: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #sheet { display: block; width: 1584px; min-height: 1116px; padding: 22px 28px 24px; background: linear-gradient(180deg, #f4effb 0%, #eef2fb 100%); }
     .fl-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-    .fl-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 42px; font-weight: 800; color: #1e1b4b; }
+    .fl-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 42px; font-weight: 800; color: #1e1b4b; }
     .fl-en { font-family: 'Patrick Hand', sans-serif; font-size: 18px; color: #4c1d95; }
-    .fl-unit { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 17px; font-weight: 700; color: #312e81; background: #fff; border: 2px solid #6366f1; border-radius: 999px; padding: 5px 16px; }
+    .fl-unit { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 17px; font-weight: 700; color: #312e81; background: #fff; border: 2px solid #6366f1; border-radius: 999px; padding: 5px 16px; }
     .fl-trigger-hub { max-width: 1180px; margin: 0 auto 14px; background: #fff; border: 2.5px dashed #dc2626; border-radius: 18px; padding: 9px 20px; text-align: center; font-size: 18px; font-weight: 600; }
     .fl-lanes { display: grid; grid-template-columns: repeat(${Math.min(Math.max(sections.length, 1), 3)}, 1fr); gap: 18px; align-items: start; }
     .fl-lane { background: rgba(255,255,255,0.72); border: 2px solid #cbd5e1; border-radius: 18px; padding: 12px; break-inside: avoid; }
     .fl-lane-head { border: 2.5px solid #1d4ed8; border-radius: 14px; padding: 8px 14px; text-align: center; }
-    .fl-lh-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 23px; font-weight: 800; }
+    .fl-lh-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 23px; font-weight: 800; }
     .fl-lh-sub { font-size: 15px; font-weight: 600; margin-top: 3px; color: #1f2937; }
     .flow-down-arrow { text-align: center; line-height: 0; margin: 4px 0; }
     .fl-stage { border: 1.8px solid rgba(15,23,42,0.14); border-radius: 14px; padding: 9px 12px; }
-    .fl-stage-head { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 19.5px; font-weight: 800; margin-bottom: 4px; }
+    .fl-stage-head { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 19.5px; font-weight: 800; margin-bottom: 4px; }
     .fl-list { margin: 0; padding-left: 18px; font-size: 16.5px; font-weight: 500; line-height: 1.48; }
     .fl-tip { margin-top: 10px; background: #bae6fd; border: 1.8px solid #0284c7; border-radius: 12px; padding: 7px 11px; font-size: 15.5px; color: #0c4a6e; display: flex; gap: 4px; }
     .hl { background: #fef08a; padding: 0 4px; border-radius: 4px; font-weight: 700; } .kw { color: #b91c1c; font-weight: 700; }
@@ -1728,18 +1723,18 @@ function buildA4EssayPointsHtml(data) {
 
   return `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8" />${SHARED_FONTS_HEAD}<style>
     @page { size: A4 portrait; margin: 8mm 8mm 12mm 8mm; } * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; background: #fdfcf7; font-family: 'Yaldevi', 'Patrick Hand', 'Noto Sans Sinhala', sans-serif; color: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; width: 100%; background: #fdfcf7; font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif; color: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #sheet { display: block; width: 100%; max-width: 1020px; margin: 0 auto; padding: 12px 18px 20px; background: #fdfcf7; }
     .essay-header { border: 2.5px solid #1e3a8a; border-radius: 14px; background: #eff6ff; padding: 14px 20px; margin-bottom: 14px; }
-    .eh-top { display: flex; justify-content: space-between; font-family: 'Gemunu Libre', 'Patrick Hand', sans-serif; font-size: 15.5px; color: #1e40af; margin-bottom: 4px; }
-    .eh-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 30px; font-weight: 800; color: #991b1b; line-height: 1.2; }
+    .eh-top { display: flex; justify-content: space-between; font-family: 'Noto Sans Sinhala', 'Patrick Hand', sans-serif; font-size: 15.5px; color: #1e40af; margin-bottom: 4px; }
+    .eh-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 30px; font-weight: 800; color: #991b1b; line-height: 1.2; }
     .eh-pills { margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
     .eh-pill { background: #fff; border: 1.8px solid #1e3a8a; border-radius: 999px; padding: 2px 14px; font-size: 14.5px; font-weight: 700; color: #1e3a8a; }
     .intro-box { background: #fef9c3; border-left: 4px solid #ca8a04; border-radius: 8px; padding: 8px 14px; font-size: 16px; font-weight: 600; margin-bottom: 14px; }
     .essay-sec { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; margin-bottom: 13px; overflow: hidden; break-inside: avoid; }
     .es-head { background: #f1f5f9; border-bottom: 2px solid #cbd5e1; padding: 8px 14px; display: flex; align-items: center; gap: 10px; }
     .es-idx { width: 27px; height: 27px; border-radius: 8px; background: #991b1b; color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
-    .es-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 20.5px; font-weight: 800; color: #0f172a; flex: 1; }
+    .es-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 20.5px; font-weight: 800; color: #0f172a; flex: 1; }
     .es-marks { background: #dbeafe; color: #1e3a8a; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; }
     .es-body { padding: 6px 12px; }
     .pt-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px; border-bottom: 1px dashed #e2e8f0; }
@@ -1748,10 +1743,10 @@ function buildA4EssayPointsHtml(data) {
     .pt-text { flex: 1; font-size: 16px; font-weight: 500; line-height: 1.5; }
     .pt-mark { font-size: 13.5px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1.5px solid #10b981; padding: 1px 9px; border-radius: 6px; white-space: nowrap; }
     .diag-panel { background: #f0fdfa; border: 2px solid #0f766e; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; break-inside: avoid; }
-    .dp-title { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 20px; font-weight: 800; color: #0f766e; margin-bottom: 6px; }
+    .dp-title { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 20px; font-weight: 800; color: #0f766e; margin-bottom: 6px; }
     .dp-list { margin: 0; padding-left: 20px; columns: 2; column-gap: 24px; font-size: 15.5px; font-weight: 500; line-height: 1.5; }
     .tips-panel { background: #fefce8; border: 2px solid #ca8a04; border-radius: 12px; padding: 12px 16px; break-inside: avoid; }
-    .tips-head { font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; font-size: 19.5px; font-weight: 800; color: #854d0e; margin-bottom: 6px; }
+    .tips-head { font-family: 'Noto Sans Sinhala', 'Gemunu Libre', sans-serif; font-size: 19.5px; font-weight: 800; color: #854d0e; margin-bottom: 6px; }
     .tips-panel ul { margin: 0; padding-left: 18px; font-size: 15.5px; font-weight: 500; line-height: 1.5; color: #713f12; }
     .hl { background: #fef08a; padding: 0 4px; border-radius: 4px; font-weight: 700; } .kw { color: #b91c1c; font-weight: 700; }
     .boxed { display: inline-block; border: 1.8px solid #b91c1c; border-radius: 5px; padding: 0 5px; color: #991b1b; background: #fff5f5; font-weight: 700; }
@@ -1911,7 +1906,7 @@ export default async function handler(req, res) {
     if (req.query && req.query.health === "1") {
       return res.status(200).json({
         ok: true,
-        version: "v8.3-zero-latex-bio-essay-grid-multipage-notes",
+        version: "v8.4-strict-diagram-lock-and-100pct-noto-sinhala",
         modes: ["map", "note", "essay", "exam_mcq", "exam_seq", "exam_essay", "exam_marking", "unit_pp_pack"],
         defaultMapLayout: "bio_essay_grid",
         node: process.version,
@@ -1984,7 +1979,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      service: "AL Bio Master Renderer v8.3",
+      service: "AL Bio Master Renderer v8.4",
       modes: ["map", "note", "essay", "exam_mcq", "exam_seq", "exam_essay", "exam_marking", "unit_pp_pack"]
     });
   }
