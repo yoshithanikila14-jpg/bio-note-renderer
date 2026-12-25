@@ -86,12 +86,45 @@ const SHARED_FONTS_HEAD = `
 // ============================================================================
 // TEXT SANITIZATION & RICH FORMATTING HELPERS
 // ============================================================================
-function sanitizeText(str) {
-  return String(str == null ? "" : str)
+// Strips ALL LaTeX math wrappers ($...$), JSON-corrupted \text{...} (e.g. $ ext{C}_4$),
+// and LaTeX arrows BEFORE HTML escaping so ZERO raw LaTeX symbols ever appear in PDFs!
+function normalizeLatexText(str) {
+  let s = String(str == null ? "" : str)
     .replace(/\uFFFD/g, "")
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
-    .replace(/\r\n/g, "\n")
-    .trim();
+    .replace(/\r\n/g, "\n");
+
+  // Fix LaTeX commands (including JSON-unescaped \t -> tab + "ext{...}" or " ext{...}")
+  s = s.replace(/\\(?:text|mathrm|mathbf|mathit|ce|operatorname)\{([^}]+)\}/g, "$1");
+  s = s.replace(/[\t ]+ext\{([^}]+)\}/g, "$1");
+  s = s.replace(/(^|[^A-Za-z])ext\{([^}]+)\}/g, "$1$2");
+
+  // Convert LaTeX arrows & symbols
+  s = s.replace(/\\(?:longrightarrow|rightarrow|Rightarrow|to\b)/g, " -> ");
+  s = s.replace(/\\(?:rightleftharpoons|leftrightarrow|Leftrightarrow)/g, " ⇌ ");
+  s = s.replace(/\\times\b/g, "×");
+  s = s.replace(/\\cdot\b/g, "·");
+  s = s.replace(/\\pm\b/g, "±");
+  s = s.replace(/\\mu\b/g, "μ");
+  s = s.replace(/\\alpha\b/g, "α");
+  s = s.replace(/\\beta\b/g, "β");
+  s = s.replace(/\\gamma\b/g, "γ");
+  s = s.replace(/\\Delta\b/g, "Δ");
+  s = s.replace(/\^\{?\\circ\}?/g, "°");
+  s = s.replace(/\\%/g, "%");
+
+  // Strip $$...$$ and $...$ math delimiters
+  s = s.replace(/\$\$([^$]+)\$\$/g, "$1");
+  s = s.replace(/\$([^$\n]{1,140})\$/g, "$1");
+  s = s.replace(/\$/g, "");
+
+  // Normalize leftover whitespace from stripped tabs
+  s = s.replace(/\t+/g, " ").replace(/[ ]{2,}/g, " ");
+  return s.trim();
+}
+
+function sanitizeText(str) {
+  return normalizeLatexText(str);
 }
 
 function esc(str) {
@@ -104,27 +137,42 @@ function esc(str) {
 }
 
 function cleanPlainText(str) {
-  return esc(
-    sanitizeText(str)
-      .replace(/==(.+?)==/g, "$1")
-      .replace(/\[\[(.+?)\]\]/g, "$1")
-      .replace(/\*\*(.+?)\*\*/g, "$1")
-      .replace(/-->|->|→|↳|▸/g, " - ")
-  );
+  let plain = sanitizeText(str)
+    .replace(/==(.+?)==/g, "$1")
+    .replace(/\[\[(.+?)\]\]/g, "$1")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/([A-Za-z0-9\)\]])_\{([A-Za-z0-9+\-]+)\}/g, "$1$2")
+    .replace(/([A-Za-z0-9\)\]])_([0-9]+)/g, "$1$2")
+    .replace(/([A-Za-z0-9\)\]])\^\{([A-Za-z0-9+\-]+)\}/g, "$1$2")
+    .replace(/([A-Za-z0-9\)\]])\^([0-9]*[+\-])/g, "$1$2")
+    .replace(/-->|->|→|↳|▸/g, " - ");
+  return esc(plain);
 }
 
 function formatChemicalFormulas(html) {
   return html
-    .replace(/\b(CO|O|H|N|SO|NO|CH|NH|PO)([2-4])(?![A-Za-z0-9])/g, "$1<sub>$2</sub>")
-    .replace(/\bH2O\b/g, "H<sub>2</sub>O")
+    // 1) Convert any remaining LaTeX-style subscripts & superscripts (e.g. CO_2, C_4, H^+, Ca^{2+}, PO_4^{3-})
+    .replace(/([A-Za-z0-9\)\]])_\{([A-Za-z0-9+\-]+)\}/g, "$1<sub>$2</sub>")
+    .replace(/([A-Za-z0-9\)\]])_([0-9]+)/g, "$1<sub>$2</sub>")
+    .replace(/([A-Za-z0-9\)\]])\^\{([A-Za-z0-9+\-]+)\}/g, "$1<sup>$2</sup>")
+    .replace(/([A-Za-z0-9\)\]])\^([0-9]*[+\-])/g, "$1<sup>$2</sup>")
+    // 2) Format clean plain-text chemical & biological formulas
     .replace(/\bC6H12O6\b/g, "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>")
+    .replace(/\bH2O\b/g, "H<sub>2</sub>O")
+    .replace(/\bPO4\^?3\-/g, "PO<sub>4</sub><sup>3-</sup>")
+    .replace(/\bHCO3\-/g, "HCO<sub>3</sub><sup>-</sup>")
+    .replace(/\bNH4\+/g, "NH<sub>4</sub><sup>+</sup>")
+    .replace(/\bNO3\-/g, "NO<sub>3</sub><sup>-</sup>")
+    .replace(/\bNO2\-/g, "NO<sub>2</sub><sup>-</sup>")
+    .replace(/\bSO4\^?2\-/g, "SO<sub>4</sub><sup>2-</sup>")
+    .replace(/\b(CO|O|H|N|SO|NO|CH|NH|PO)([2-4])(?![A-Za-z0-9])/g, "$1<sub>$2</sub>")
+    .replace(/\bC([34])(?![A-Za-z0-9])/g, "C<sub>$1</sub>")
     .replace(/\b(Ca|Mg|Fe|Cu|Zn)2\+/g, "$1<sup>2+</sup>")
     .replace(/\b(Na|K|H)\+(?![A-Za-z0-9])/g, "$1<sup>+</sup>")
     .replace(/\b(Cl|OH)\-(?![A-Za-z0-9])/g, "$1<sup>-</sup>")
-    .replace(/\bPO4\^?3\-/g, "PO<sub>4</sub><sup>3-</sup>")
-    .replace(/\bHCO3\-/g, "HCO<sub>3</sub><sup>-</sup>")
     .replace(/\bNADP\+/g, "NADP<sup>+</sup>")
-    .replace(/\bNAD\+/g, "NAD<sup>+</sup>");
+    .replace(/\bNAD\+/g, "NAD<sup>+</sup>")
+    .replace(/\bFAD\+/g, "FAD<sup>+</sup>");
 }
 
 function formatRichText(str) {
@@ -133,7 +181,8 @@ function formatRichText(str) {
   safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>');
   safe = safe.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, "<em>$1</em>");
   safe = safe.replace(/\[\[(.+?)\]\]/g, '<span class="boxed">$1</span>');
-  safe = safe.replace(/-->|->|→|⇒|➜|⟶/g, SVG_ARROW_RED);
+  // Match escaped arrows (--&gt; and -&gt;) as well as Unicode arrows!
+  safe = safe.replace(/--&gt;|-&gt;|→|⇒|➜|⟶/g, SVG_ARROW_RED);
   safe = safe.replace(/↳|▸/g, "");
   safe = formatChemicalFormulas(safe);
   safe = safe.replace(/\n/g, "<br/>");
@@ -1862,7 +1911,7 @@ export default async function handler(req, res) {
     if (req.query && req.query.health === "1") {
       return res.status(200).json({
         ok: true,
-        version: "v8.2-bio-essay-grid-multipage-notes-and-pastpaper-vault",
+        version: "v8.3-zero-latex-bio-essay-grid-multipage-notes",
         modes: ["map", "note", "essay", "exam_mcq", "exam_seq", "exam_essay", "exam_marking", "unit_pp_pack"],
         defaultMapLayout: "bio_essay_grid",
         node: process.version,
@@ -1935,7 +1984,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      service: "AL Bio Master Renderer v8.2",
+      service: "AL Bio Master Renderer v8.3",
       modes: ["map", "note", "essay", "exam_mcq", "exam_seq", "exam_essay", "exam_marking", "unit_pp_pack"]
     });
   }
